@@ -143,7 +143,7 @@ def normalize_skill_sources(sources: list[str], root_dir: str | Path) -> list[st
         except ValueError:
             if expanded.is_absolute():
                 legacy_candidate = (root_path / raw.lstrip("/")).resolve()
-                if legacy_candidate.is_dir():
+                if legacy_candidate.is_relative_to(root_path) and legacy_candidate.is_dir():
                     legacy_relative = legacy_candidate.relative_to(root_path)
                     normalized_sources.append(
                         "." if not legacy_relative.parts else legacy_relative.as_posix()
