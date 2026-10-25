@@ -14,7 +14,7 @@ from langchain_openai import OpenAIEmbeddings
 from langgraph.store.memory import InMemoryStore
 from pydantic import BaseModel, Field
 
-from llm.factory import build_openrouter_default_headers
+from llm.factory import build_openrouter_default_headers, build_responses_client_kwargs
 
 logger = logging.getLogger(__name__)
 
@@ -97,11 +97,14 @@ def _utc_now_iso() -> str:
 
 
 def _profile_namespace(user_id: str) -> tuple[str, ...]:
+    if "." in user_id:
+        # Separate encoded IDs from legacy usernames to avoid namespace collisions.
+        return ("users_encoded", user_id.encode("utf-8").hex())
     return ("users", user_id)
 
 
 def _memory_namespace(user_id: str) -> tuple[str, ...]:
-    return ("users", user_id, "memories")
+    return (*_profile_namespace(user_id), "memories")
 
 
 async def _aget_profile(store: Any, user_id: str) -> dict[str, Any]:
@@ -309,6 +312,7 @@ def build_memory_embeddings(cfg: Any) -> OpenAIEmbeddings:
         "api_key": cfg.memory_embed_api_key or None,
         "timeout": cfg.llm_timeout,
     }
+    kwargs.update(build_responses_client_kwargs(cfg.memory_embed_base_url))
     if int(getattr(cfg, "memory_embed_dims", 0) or 0) > 0:
         kwargs["dimensions"] = int(cfg.memory_embed_dims)
     default_headers = build_openrouter_default_headers(cfg.memory_embed_base_url, cfg)
