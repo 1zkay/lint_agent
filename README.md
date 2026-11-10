@@ -115,15 +115,6 @@ The existing Windows helper scripts in this repository currently activate a
 Conda environment named `mcp`. If your environment name is different, either
 activate it manually before running commands or update the `.cmd` files.
 
-For editable Python package usage:
-
-```powershell
-pip install -e .
-```
-
-Use `environment.lint-agent.yml` for the full Chainlit runtime because it also
-includes UI-related dependencies.
-
 ## Prebuilt Docker Images
 
 Prebuilt customer Docker images are available from Baidu Netdisk:
