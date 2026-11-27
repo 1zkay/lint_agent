@@ -1,6 +1,6 @@
 # Verilog Lint EDA Diagnostic Agent
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/1zkay/lint_agent)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-0078D4)](https://deepwiki.com/1zkay/lint_agent)
 
 `lint_agent` is a Verilog/SystemVerilog lint tool diagnosis agent built around
 LangChain, LangGraph, MCP, Chainlit, Yosys, and Agentic RAG.
