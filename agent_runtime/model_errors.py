@@ -4,7 +4,6 @@ from collections.abc import Awaitable, Callable
 
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain_core.exceptions import (
-    ModelAPIError,
     ModelError,
     ModelInvalidRequestError,
     ModelRateLimitError,
@@ -14,7 +13,6 @@ from langchain_openai import AzureChatOpenAI, ChatOpenAI
 
 
 _RESPONSE_ERROR_TYPES: dict[str, type[ModelError]] = {
-    "server_error": ModelAPIError,
     "rate_limit_exceeded": ModelRateLimitError,
     "invalid_prompt": ModelInvalidRequestError,
     "vector_store_timeout": ModelTimeoutError,
@@ -22,15 +20,14 @@ _RESPONSE_ERROR_TYPES: dict[str, type[ModelError]] = {
 
 
 def _response_model_error(request: ModelRequest, exc: ValueError) -> ModelError | None:
+    if isinstance(exc, ModelError):
+        return None
     if not isinstance(request.model, (ChatOpenAI, AzureChatOpenAI)):
         return None
     if request.model.use_responses_api is False:
         return None
 
-    # langchain-openai 1.6.6 raises plain ValueError for `error` and
-    # `response.failed`, losing the structured error. Match only its known
-    # formats/codes; configuration and other unclassified ValueErrors propagate.
-    # https://github.com/langchain-ai/langchain/pull/40791
+    # Match the plain ValueError formats from `error` and `response.failed` events.
     text = str(exc)
     for code, error_type in _RESPONSE_ERROR_TYPES.items():
         if text.startswith((f"{code}: ", f"ResponseError(code={code!r}, message=")):

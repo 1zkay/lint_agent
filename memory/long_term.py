@@ -146,6 +146,8 @@ def _context_from_runtime(runtime: ToolRuntime[AgentContext]) -> AgentContext:
         or _optional_text(getattr(server_user, "identity", None))
         or f"anonymous:{thread_id}"
     )
+    if "\x00" in user_id:
+        raise ValueError("Memory user_id cannot contain NUL characters.")
 
     return AgentContext(
         user_id=user_id,
