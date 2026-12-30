@@ -395,6 +395,8 @@ Configure the actual installed paths in your local `.env`:
 ```env
 VIVADO_MCP_COMMAND=/path/to/vivado-ai-extension/bin/vivado-mcp-server-linux-amd64-2026.9.1
 VIVADO_PATH=/path/to/Vivado/2026.1/bin/vivado
+XSDB_MCP_COMMAND=/path/to/xsdb-mcp-server
+XSDB_PATH=/path/to/Vitis/2026.1
 AMD_DOC_SEARCH_ENABLED=true
 AMD_DOC_SEARCH_URL=https://ross.amd.com/mcp/doc-search
 AGENT_ENABLE_SKILLS=true
@@ -410,6 +412,11 @@ AGENT_EXTRA_SKILLS_DIRS=customer_skills,/path/to/vivado-ai-extension/resources/p
   when `readOnlyHint` or `idempotentHint` is `true`. Missing, `null`, or `false`
   hints do not opt a tool into automatic retries. Native tools keep their
   existing retry policy; delegated tasks are not automatically retried.
+- [XSDB MCP](https://github.com/Xilinx/ross-ai-assistant/blob/main/docs/getting-started/xsdb-mcp.md)
+  uses a persistent stdio session. Keep the server's `scripts/` directory beside
+  the executable. Set `XSDB_PATH` to the Vitis root containing `bin/xsdb`, or
+  leave it empty to use `PATH`. Leave `XSDB_MCP_COMMAND` empty to disable XSDB.
+  With tool approval enabled, `xsdb_execute` requires approval.
 - AMD document search uses Streamable HTTP and the adapter's default session per
   tool call; `get_server_info()` retrieves its startup instructions. An
   optional server whose tool discovery fails is logged and skipped at startup.
@@ -439,6 +446,18 @@ Official references: [AMD Vivado MCP setup](https://github.com/Xilinx/ross-ai-as
 [LangChain tool retries](https://docs.langchain.com/oss/python/langchain/middleware/built-in#tool-retry),
 [MCP tool annotations](https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations),
 [DeepAgents skills](https://docs.langchain.com/oss/python/deepagents/skills).
+
+## MathWorks integration
+
+[MATLAB MCP](https://github.com/matlab/matlab-mcp-server) is optional.
+Set `MATLAB_MCP_COMMAND` to the installed executable and `MATLAB_MCP_ARGS`
+to its arguments, including one `--extension-file` per toolkit. Arguments
+use POSIX quoting without a shell. Set `--matlab-session-mode=new` and
+`--matlab-display-mode=nodesktop` for a separate noninteractive session.
+Append the parent of the installed skill folders to `AGENT_EXTRA_SKILLS_DIRS`
+and restart the agent. With approval enabled, MATLAB code execution, desktop
+control, model edits and model tests require approval. Leave
+`MATLAB_MCP_COMMAND` empty to disable the server.
 
 ## Generated Files and Git Policy
 

@@ -38,6 +38,18 @@ async def load_agent_mcp_tools(
             "env": {"VIVADO_PATH": config.vivado_path} if config.vivado_path else {},
             "transport": "stdio",
         }
+    if config.xsdb_mcp_command:
+        connections["xsdb"] = {
+            "command": config.xsdb_mcp_command,
+            "args": ["--xsdb-path", config.xsdb_path] if config.xsdb_path else [],
+            "transport": "stdio",
+        }
+    if config.matlab_mcp_command:
+        connections["matlab"] = {
+            "command": config.matlab_mcp_command,
+            "args": config.matlab_mcp_args,
+            "transport": "stdio",
+        }
     if config.amd_doc_search_enabled:
         connections["amd-doc-search"] = {
             "url": config.amd_doc_search_url,

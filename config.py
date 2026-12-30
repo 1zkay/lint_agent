@@ -9,6 +9,7 @@ ALINT-PRO 全局配置（唯一入口）
 import os
 import re
 import logging
+import shlex
 from pathlib import Path
 
 from dotenv import dotenv_values, load_dotenv
@@ -200,6 +201,10 @@ class Config:
         # AMD Ross MCP servers (optional; skills use AGENT_EXTRA_SKILLS_DIRS).
         self.vivado_mcp_command = os.path.expanduser(os.getenv("VIVADO_MCP_COMMAND", "").strip())
         self.vivado_path = os.path.expanduser(os.getenv("VIVADO_PATH", "").strip())
+        self.xsdb_mcp_command = os.path.expanduser(os.getenv("XSDB_MCP_COMMAND", "").strip())
+        self.xsdb_path = os.path.expanduser(os.getenv("XSDB_PATH", "").strip())
+        self.matlab_mcp_command = os.path.expanduser(os.getenv("MATLAB_MCP_COMMAND", "").strip())
+        self.matlab_mcp_args = shlex.split(os.getenv("MATLAB_MCP_ARGS", "")) if self.matlab_mcp_command else []
         self.amd_doc_search_enabled = self._bool_env("AMD_DOC_SEARCH_ENABLED", "false")
         self.amd_doc_search_url = os.getenv(
             "AMD_DOC_SEARCH_URL", "https://ross.amd.com/mcp/doc-search"
@@ -283,6 +288,13 @@ class Config:
         self.agent_approval_tool_names: tuple[str, ...] = (
             "write_file", "edit_file", "execute"
         )
+        if self.xsdb_mcp_command:
+            self.agent_approval_tool_names += ("xsdb_execute",)
+        if self.matlab_mcp_command:
+            self.agent_approval_tool_names += (
+                "evaluate_matlab_code", "run_matlab_file", "run_matlab_test_file",
+                "control_matlab_desktop", "model_edit", "model_test",
+            )
         self.agent_hitl_timeout = int(os.getenv("AGENT_HITL_TIMEOUT", "600"))
         self.agent_recursion_limit = int(os.getenv("AGENT_RECURSION_LIMIT", "50"))
 
